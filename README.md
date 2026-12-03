@@ -15,6 +15,10 @@ This is a small app to emulate the loxone weather service using Weatherbit or Op
 - Adjust <weatherbit-key> in the docker-compose.yml file with your own key
 - docker compose up -d
 
+### Building from source
+- `docker compose up -d --build` in the repository root builds the image (including `vendor/`) and starts it; nothing has to be installed on the host.
+- For development, add the overlay that mounts your working copy: `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d`. This hides the `vendor/` of the image, so run `composer install` on the host first. Without it you get `Failed opening required '.../vendor/autoload_runtime.php'`.
+
 ### Configuration
 All settings are environment variables.
 

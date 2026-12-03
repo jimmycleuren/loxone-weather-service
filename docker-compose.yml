@@ -1,4 +1,6 @@
-version: '2'
+# Builds the image from this checkout and runs it as-is: vendor/ comes from the
+# image, so nothing needs to be installed on the host first.
+# For live code editing see docker-compose.dev.yml.
 services:
   nginx:
     image: nginx
@@ -7,18 +9,14 @@ services:
     ports:
       - "6066:80"
     volumes:
-      - ./:/app
       - ./docker/symfony.conf:/etc/nginx/conf.d/symfony.conf:ro
 
   redis:
     image: redis
 
   php:
-    build: ""
+    build: .
     environment:
       REDIS_URL: redis://redis
     depends_on:
       - redis
-    volumes:
-      - ./:/app
-    working_dir: /app
