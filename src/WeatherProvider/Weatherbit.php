@@ -36,7 +36,7 @@ class Weatherbit implements WeatherProviderInterface
         $forecast = $this->getForecast($location->latitude, $location->longitude);
 
         $rows = [];
-        $utcOffsetHours = 0;
+        $utcOffsetHours = null;
 
         // current conditions first, then the daily forecast (max_* fields)
         foreach (array_merge($current->data, $forecast) as $row) {
@@ -64,6 +64,7 @@ class Weatherbit implements WeatherProviderInterface
         }
 
         $station = $current->data[0];
+        $timezone = Json::string($station->timezone);
 
         return new Forecast(
             city: Json::string($station->city_name),
@@ -71,11 +72,25 @@ class Weatherbit implements WeatherProviderInterface
             lon: Json::float($station->lon),
             asl: $location->altitude,
             country: Json::string($station->country_code),
-            timezone: Json::string($station->timezone),
-            utcOffsetHours: $utcOffsetHours,
+            timezone: $timezone,
+            utcOffsetHours: $utcOffsetHours ?? $this->offsetHours($timezone, $rows[0]->timestamp),
             sunrise: Json::intOrString($station->sunrise),
             sunset: Json::intOrString($station->sunset),
             rows: $rows,
         );
+    }
+
+    /**
+     * UTC offset of the station's timezone at the time of the observation, for
+     * payloads without timestamp_local/timestamp_utc. 0 only when the timezone
+     * name is not one PHP knows.
+     */
+    private function offsetHours(string $timezone, int $timestamp): float
+    {
+        try {
+            return new \DateTimeZone($timezone)->getOffset(new \DateTimeImmutable('@'.$timestamp)) / 3600;
+        } catch (\Exception) {
+            return 0.0;
+        }
     }
 }

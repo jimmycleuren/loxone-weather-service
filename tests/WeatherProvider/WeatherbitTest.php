@@ -100,6 +100,27 @@ class WeatherbitTest extends TestCase
         $this->assertSame('SNOW_HEAVY', $day->icon?->value);
     }
 
+    public function testUtcOffsetFallsBackToStationTimezoneWithoutLocalTimestamps(): void
+    {
+        // Weatherbit payloads that carry no timestamp_local/timestamp_utc used to
+        // yield "UTC0" in the CSV header regardless of the station's timezone (#287).
+        $summer = (int) new \DateTimeImmutable('2026-07-01T12:00:00Z')->format('U');
+        $winter = (int) new \DateTimeImmutable('2026-12-01T12:00:00Z')->format('U');
+        $row = fn (int $ts): array => [
+            'city_name' => 'Oulu', 'lat' => 65, 'lon' => 25.5, 'country_code' => 'FI', 'timezone' => 'Europe/Helsinki',
+            'sunrise' => '05:42', 'sunset' => '14:55', 'ts' => $ts, 'temp' => 5, 'app_temp' => 5, 'wind_dir' => 0, 'wind_spd' => 0,
+            'clouds' => 0, 'precip' => 0, 'snow' => 0, 'pres' => 1000, 'rh' => 50, 'solar_rad' => 0, 'weather' => ['code' => 800],
+        ];
+
+        foreach ([[$summer, 3], [$winter, 2]] as [$ts, $expected]) {
+            $client = new MockHttpClient(fn () => new MockResponse(json_encode(['data' => [$row($ts)]], JSON_THROW_ON_ERROR)));
+
+            $forecast = new Weatherbit('key', $client)->fetchForecast(new Location('65', '25.5', '10'));
+
+            $this->assertEquals($expected, $forecast->utcOffsetHours);
+        }
+    }
+
     public function testWeatherCodeAsStringIsMapped(): void
     {
         $row = [

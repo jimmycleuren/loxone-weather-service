@@ -140,6 +140,27 @@ class CsvOutputTest extends TestCase
         $this->assertSame(file_get_contents(self::GOLDEN_WEATHERBIT), $csv);
     }
 
+    public function testRowsAreRenderedInTheStationTimezoneNotTheServerOne(): void
+    {
+        // Server (setUp) runs on Europe/Brussels, the station is in Helsinki: 12:00 UTC
+        // is 15:00 there (UTC+3), which is what the header's offset promises (#287).
+        $helsinki = $this->forecast(
+            [$this->row(['timestamp' => 1782907200])], // 2026-07-01T12:00:00Z
+            ['timezone' => 'Europe/Helsinki', 'utcOffsetHours' => 3.0],
+        );
+        $csv = new LoxoneCsvRenderer()->render($helsinki);
+
+        $this->assertStringContainsString(';UTC+3;', $csv);
+        $this->assertStringContainsString("\n01.07.2026;Wednesday;15;", $csv);
+    }
+
+    public function testUnknownStationTimezoneFallsBackToTheServerTimezone(): void
+    {
+        $forecast = $this->forecast([$this->row(['timestamp' => 1782907200])], ['timezone' => 'Nowhere/Land']);
+
+        $this->assertStringContainsString("\n01.07.2026;Wednesday;14;", new LoxoneCsvRenderer()->render($forecast));
+    }
+
     public function testCsvStructure(): void
     {
         $locations = $this->locations();
