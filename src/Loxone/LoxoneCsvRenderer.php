@@ -36,7 +36,8 @@ final class LoxoneCsvRenderer
             '',
         ];
 
-        $rows = array_map($this->row(...), $forecast->rows);
+        $timezone = $this->timezone($forecast->timezone);
+        $rows = array_map(fn (ForecastRow $row): string => $this->row($row, $timezone), $forecast->rows);
 
         return self::METADATA
             ."<station>\n"
@@ -45,12 +46,28 @@ final class LoxoneCsvRenderer
             ."</station>\n";
     }
 
-    private function row(ForecastRow $row): string
+    /**
+     * Dates and hours are local to the station: that is what the header's UTC
+     * offset tells the Miniserver. Unknown timezone names fall back to the
+     * server's timezone.
+     */
+    private function timezone(string $name): \DateTimeZone
     {
+        try {
+            return new \DateTimeZone($name);
+        } catch (\Exception) {
+            return new \DateTimeZone(date_default_timezone_get());
+        }
+    }
+
+    private function row(ForecastRow $row, \DateTimeZone $timezone): string
+    {
+        $time = new \DateTimeImmutable('@'.$row->timestamp)->setTimezone($timezone);
+
         return implode(';', [
-            date('d.m.Y', $row->timestamp),
-            date('l', $row->timestamp),
-            date('H', $row->timestamp),
+            $time->format('d.m.Y'),
+            $time->format('l'),
+            $time->format('H'),
             \sprintf('%5.1f', $row->temperature),
             \sprintf('%5.1f', $row->apparentTemperature),
             \sprintf('%3.0f', $row->windSpeed),
