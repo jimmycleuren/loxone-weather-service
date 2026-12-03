@@ -32,6 +32,7 @@ All settings are environment variables.
 Upgrading from a release that required Redis: keep `REDIS_URL` set and the stored locations are kept.
 
 ## Limitations
+- Newer Miniserver firmware appears to validate the TLS certificate of the weather service, so emulating `weather.loxone.com` over HTTPS with your own certificate does not work (reported in [#369](https://github.com/jimmycleuren/loxone-weather-service/issues/369): `SSL Init Error` on firmware 15.6.5.6 and 17.1.6.30; a Let's Encrypt certificate can't help since it can't be issued for a loxone.com name). This service only speaks plain HTTP on port 6066 and has no TLS support. No workaround is known; if your Miniserver insists on HTTPS, a custom weather service via a Virtual HTTP Input is the fallback reported to work.
 - Your miniserver will also check if you have a valid weather subscription (through service monitoring) and show you a warning that you do not have an active weather service. In the future, this will be handled by the application as well, so the warning disappears.
 
 ## Credits
