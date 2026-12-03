@@ -24,3 +24,7 @@
 /.php-cs-fixer.php
 /.php-cs-fixer.cache
 ###< friendsofphp/php-cs-fixer ###
+
+###> symfony/framework-bundle (generated config reference) ###
+/config/reference.php
+###< symfony/framework-bundle ###
