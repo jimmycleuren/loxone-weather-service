@@ -1,0 +1,13 @@
+# Development overlay: mounts the working copy over /app so code changes show up
+# without a rebuild. The mount hides the image's vendor/, so run
+# `composer install` on the host first.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+services:
+  nginx:
+    volumes:
+      - ./:/app
+
+  php:
+    volumes:
+      - ./:/app
