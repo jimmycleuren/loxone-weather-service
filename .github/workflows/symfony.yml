@@ -28,13 +28,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4', '8.5']
+        php: ['8.4', '8.5', '8.6']
         include:
-          # 8.4 runs on the default file storage, 8.5 on Redis: both backends are covered.
+          # 8.4 runs on the default file storage, 8.5 and 8.6 on Redis: both backends are covered.
+          # 8.6 is what the Docker image runs.
           - php: '8.4'
             redis_url: ''
           - php: '8.5'
             coverage: true
+            redis_url: 'redis://localhost:6379'
+          - php: '8.6'
             redis_url: 'redis://localhost:6379'
 
     steps:
