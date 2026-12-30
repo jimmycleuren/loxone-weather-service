@@ -1,4 +1,4 @@
-FROM php:8.6.0-fpm-trixie
+FROM php:8.6.1-fpm-trixie
 
 ADD . /app
 
